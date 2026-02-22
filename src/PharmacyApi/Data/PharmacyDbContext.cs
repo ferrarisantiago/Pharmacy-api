@@ -1,0 +1,148 @@
+using Microsoft.EntityFrameworkCore;
+using PharmacyApi.Entities;
+
+namespace PharmacyApi.Data;
+
+public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : DbContext(options)
+{
+    public DbSet<Medication> Medications => Set<Medication>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Medication>()
+            .HasIndex(m => m.Code)
+            .IsUnique();
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.CustomerName)
+            .HasMaxLength(200);
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.Status)
+            .HasMaxLength(50);
+
+        modelBuilder.Entity<OrderItem>()
+            .HasOne(oi => oi.Order)
+            .WithMany(o => o.Items)
+            .HasForeignKey(oi => oi.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<OrderItem>()
+            .HasOne(oi => oi.Medication)
+            .WithMany(m => m.OrderItems)
+            .HasForeignKey(oi => oi.MedicationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<OrderItem>()
+            .HasIndex(oi => new { oi.OrderId, oi.MedicationId })
+            .IsUnique();
+
+        modelBuilder.Entity<Medication>()
+            .HasData(
+                new Medication
+                {
+                    Id = 1,
+                    Code = "MED-001",
+                    Name = "Amoxicillin 500mg",
+                    Description = "Antibiotic capsule used for bacterial infections.",
+                    Indications = "Respiratory tract infections, ear infections, skin infections.",
+                    ImageUrl = null,
+                    StockQuantity = 120
+                },
+                new Medication
+                {
+                    Id = 2,
+                    Code = "MED-002",
+                    Name = "Ibuprofen 200mg",
+                    Description = "Nonsteroidal anti-inflammatory tablet for pain and fever relief.",
+                    Indications = "Headache, muscle pain, fever, mild arthritis pain.",
+                    ImageUrl = null,
+                    StockQuantity = 300
+                },
+                new Medication
+                {
+                    Id = 3,
+                    Code = "MED-003",
+                    Name = "Paracetamol 500mg",
+                    Description = "Analgesic and antipyretic tablet.",
+                    Indications = "Fever, headache, minor aches and pains.",
+                    ImageUrl = null,
+                    StockQuantity = 450
+                },
+                new Medication
+                {
+                    Id = 4,
+                    Code = "MED-004",
+                    Name = "Metformin 500mg",
+                    Description = "Oral antidiabetic medication.",
+                    Indications = "Type 2 diabetes mellitus blood sugar control.",
+                    ImageUrl = "https://example.com/images/metformin-500.jpg",
+                    StockQuantity = 180
+                },
+                new Medication
+                {
+                    Id = 5,
+                    Code = "MED-005",
+                    Name = "Atorvastatin 20mg",
+                    Description = "Lipid-lowering statin tablet.",
+                    Indications = "High cholesterol, cardiovascular risk reduction.",
+                    ImageUrl = "https://example.com/images/atorvastatin-20.jpg",
+                    StockQuantity = 140
+                },
+                new Medication
+                {
+                    Id = 6,
+                    Code = "MED-006",
+                    Name = "Lisinopril 10mg",
+                    Description = "ACE inhibitor tablet.",
+                    Indications = "Hypertension, heart failure, post-myocardial infarction care.",
+                    ImageUrl = null,
+                    StockQuantity = 210
+                },
+                new Medication
+                {
+                    Id = 7,
+                    Code = "MED-007",
+                    Name = "Omeprazole 20mg",
+                    Description = "Proton pump inhibitor capsule.",
+                    Indications = "GERD, gastric ulcer, acid reflux symptoms.",
+                    ImageUrl = "https://example.com/images/omeprazole-20.jpg",
+                    StockQuantity = 260
+                },
+                new Medication
+                {
+                    Id = 8,
+                    Code = "MED-008",
+                    Name = "Cetirizine 10mg",
+                    Description = "Antihistamine tablet for allergy relief.",
+                    Indications = "Allergic rhinitis, urticaria, sneezing and itchy eyes.",
+                    ImageUrl = null,
+                    StockQuantity = 330
+                },
+                new Medication
+                {
+                    Id = 9,
+                    Code = "MED-009",
+                    Name = "Salbutamol Inhaler 100mcg",
+                    Description = "Short-acting bronchodilator inhaler.",
+                    Indications = "Asthma symptom relief and bronchospasm treatment.",
+                    ImageUrl = "https://example.com/images/salbutamol-100.jpg",
+                    StockQuantity = 95
+                },
+                new Medication
+                {
+                    Id = 10,
+                    Code = "MED-010",
+                    Name = "Azithromycin 250mg",
+                    Description = "Macrolide antibiotic tablet.",
+                    Indications = "Respiratory infections, skin infections, sinusitis.",
+                    ImageUrl = null,
+                    StockQuantity = 110
+                }
+            );
+    }
+}
