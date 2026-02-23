@@ -22,6 +22,7 @@ public class Medication
     public string? ImageUrl { get; set; }
 
     public int StockQuantity { get; set; }
+    public int MinimumStockLevel { get; set; } = 5;
 
     public List<OrderItem> OrderItems { get; set; } = [];
 }

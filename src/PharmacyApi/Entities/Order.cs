@@ -8,12 +8,13 @@ public class Order
 
     [MaxLength(200)]
     public required string CustomerName { get; set; }
+    public OrderStatus Status { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? DeliveredAt { get; set; }
+    public DateTime? CancelledAt { get; set; }
 
-    [MaxLength(50)]
-    public required string Status { get; set; }
-
-    public DateTime CreatedAtUtc { get; set; }
-    public DateTime? DeliveredAtUtc { get; set; }
+    [MaxLength(500)]
+    public string? CancelledReason { get; set; }
 
     public List<OrderItem> Items { get; set; } = [];
 }

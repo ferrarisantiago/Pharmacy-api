@@ -9,6 +9,8 @@ public class OrderItem
     public int MedicationId { get; set; }
 
     public int Quantity { get; set; }
+    public required string MedicationNameSnapshot { get; set; }
+    public required string MedicationCodeSnapshot { get; set; }
 
     public Order Order { get; set; } = null!;
 

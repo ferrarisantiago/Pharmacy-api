@@ -7,6 +7,10 @@ interface MedicationDetailsProps {
 }
 
 export function MedicationDetails({ medication, loading, error }: MedicationDetailsProps) {
+  const isLowStock = Boolean(
+    medication && medication.stockQuantity <= medication.minimumStockLevel,
+  )
+
   return (
     <div className="med-card med-card--details">
       <div className="med-card__header">
@@ -41,7 +45,14 @@ export function MedicationDetails({ medication, loading, error }: MedicationDeta
             </div>
             <div>
               <div className="details-label">Stock</div>
-              <div className="details-value">{medication.stockQuantity}</div>
+              <div className="details-value">
+                {medication.stockQuantity}
+                {isLowStock ? <span className="low-stock-text low-stock-text--inline"> Stock is low</span> : null}
+              </div>
+            </div>
+            <div>
+              <div className="details-label">Minimum Stock Level</div>
+              <div className="details-value">{medication.minimumStockLevel}</div>
             </div>
             <div className="details-grid__full">
               <div className="details-label">Description</div>

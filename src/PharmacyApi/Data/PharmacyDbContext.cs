@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PharmacyApi.Entities;
 
 namespace PharmacyApi.Data;
 
-public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : DbContext(options)
+public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
     public DbSet<Medication> Medications => Set<Medication>();
     public DbSet<Order> Orders => Set<Order>();
@@ -23,6 +24,32 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
 
         modelBuilder.Entity<Order>()
             .Property(o => o.Status)
+            .HasConversion<string>()
+            .HasMaxLength(50);
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.CreatedAt);
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.DeliveredAt);
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.CancelledAt);
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.CancelledReason)
+            .HasMaxLength(500);
+
+        modelBuilder.Entity<Medication>()
+            .Property(m => m.MinimumStockLevel)
+            .HasDefaultValue(5);
+
+        modelBuilder.Entity<OrderItem>()
+            .Property(oi => oi.MedicationNameSnapshot)
+            .HasMaxLength(200);
+
+        modelBuilder.Entity<OrderItem>()
+            .Property(oi => oi.MedicationCodeSnapshot)
             .HasMaxLength(50);
 
         modelBuilder.Entity<OrderItem>()
@@ -51,7 +78,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
                     Description = "Antibiotic capsule used for bacterial infections.",
                     Indications = "Respiratory tract infections, ear infections, skin infections.",
                     ImageUrl = null,
-                    StockQuantity = 120
+                    StockQuantity = 120,
+                    MinimumStockLevel = 10
                 },
                 new Medication
                 {
@@ -61,7 +89,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
                     Description = "Nonsteroidal anti-inflammatory tablet for pain and fever relief.",
                     Indications = "Headache, muscle pain, fever, mild arthritis pain.",
                     ImageUrl = null,
-                    StockQuantity = 300
+                    StockQuantity = 300,
+                    MinimumStockLevel = 15
                 },
                 new Medication
                 {
@@ -71,7 +100,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
                     Description = "Analgesic and antipyretic tablet.",
                     Indications = "Fever, headache, minor aches and pains.",
                     ImageUrl = null,
-                    StockQuantity = 450
+                    StockQuantity = 450,
+                    MinimumStockLevel = 20
                 },
                 new Medication
                 {
@@ -81,7 +111,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
                     Description = "Oral antidiabetic medication.",
                     Indications = "Type 2 diabetes mellitus blood sugar control.",
                     ImageUrl = "https://example.com/images/metformin-500.jpg",
-                    StockQuantity = 180
+                    StockQuantity = 180,
+                    MinimumStockLevel = 10
                 },
                 new Medication
                 {
@@ -91,7 +122,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
                     Description = "Lipid-lowering statin tablet.",
                     Indications = "High cholesterol, cardiovascular risk reduction.",
                     ImageUrl = "https://example.com/images/atorvastatin-20.jpg",
-                    StockQuantity = 140
+                    StockQuantity = 140,
+                    MinimumStockLevel = 10
                 },
                 new Medication
                 {
@@ -101,7 +133,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
                     Description = "ACE inhibitor tablet.",
                     Indications = "Hypertension, heart failure, post-myocardial infarction care.",
                     ImageUrl = null,
-                    StockQuantity = 210
+                    StockQuantity = 210,
+                    MinimumStockLevel = 10
                 },
                 new Medication
                 {
@@ -111,7 +144,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
                     Description = "Proton pump inhibitor capsule.",
                     Indications = "GERD, gastric ulcer, acid reflux symptoms.",
                     ImageUrl = "https://example.com/images/omeprazole-20.jpg",
-                    StockQuantity = 260
+                    StockQuantity = 260,
+                    MinimumStockLevel = 10
                 },
                 new Medication
                 {
@@ -121,7 +155,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
                     Description = "Antihistamine tablet for allergy relief.",
                     Indications = "Allergic rhinitis, urticaria, sneezing and itchy eyes.",
                     ImageUrl = null,
-                    StockQuantity = 330
+                    StockQuantity = 330,
+                    MinimumStockLevel = 10
                 },
                 new Medication
                 {
@@ -131,7 +166,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
                     Description = "Short-acting bronchodilator inhaler.",
                     Indications = "Asthma symptom relief and bronchospasm treatment.",
                     ImageUrl = "https://example.com/images/salbutamol-100.jpg",
-                    StockQuantity = 95
+                    StockQuantity = 95,
+                    MinimumStockLevel = 100
                 },
                 new Medication
                 {
@@ -141,7 +177,8 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
                     Description = "Macrolide antibiotic tablet.",
                     Indications = "Respiratory infections, skin infections, sinusitis.",
                     ImageUrl = null,
-                    StockQuantity = 110
+                    StockQuantity = 110,
+                    MinimumStockLevel = 10
                 }
             );
     }

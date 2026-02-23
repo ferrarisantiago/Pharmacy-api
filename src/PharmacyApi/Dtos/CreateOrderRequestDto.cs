@@ -4,9 +4,8 @@ namespace PharmacyApi.Dtos;
 
 public class CreateOrderRequestDto
 {
-    [Required]
     [MaxLength(200)]
-    public string CustomerName { get; set; } = string.Empty;
+    public string? CustomerName { get; set; }
 
     [Required]
     [MinLength(1)]

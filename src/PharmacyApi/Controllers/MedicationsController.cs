@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PharmacyApi.Auth;
 using PharmacyApi.Data;
 using PharmacyApi.Dtos;
 
@@ -7,6 +9,7 @@ namespace PharmacyApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = IdentitySeedService.PharmacistRole)]
 public class MedicationsController(PharmacyDbContext dbContext) : ControllerBase
 {
     [HttpGet]
@@ -38,7 +41,8 @@ public class MedicationsController(PharmacyDbContext dbContext) : ControllerBase
                 m.Code,
                 m.Name,
                 m.ImageUrl,
-                m.StockQuantity))
+                m.StockQuantity,
+                m.MinimumStockLevel))
             .ToListAsync();
 
         return Ok(new PagedResultDto<MedicationListItemDto>(items, page, pageSize, totalCount));
@@ -57,7 +61,8 @@ public class MedicationsController(PharmacyDbContext dbContext) : ControllerBase
                 m.Description,
                 m.Indications,
                 m.ImageUrl,
-                m.StockQuantity))
+                m.StockQuantity,
+                m.MinimumStockLevel))
             .FirstOrDefaultAsync();
 
         if (medication is null)

@@ -8,8 +8,10 @@ import {
 } from '../api/medicationsApi'
 import { MedicationDetails } from '../components/MedicationDetails'
 import { MedicationList } from '../components/MedicationList'
+import { useCart } from '../context/CartContext'
 
 export function MedicationsPage() {
+  const { addItem } = useCart()
   const [queryInput, setQueryInput] = useState('')
   const [activeQuery, setActiveQuery] = useState('')
   const [page, setPage] = useState(1)
@@ -148,6 +150,14 @@ export function MedicationsPage() {
           totalPages={totalPages}
           totalCount={totalCount}
           onSelectMedication={handleSelectMedication}
+          onAddToCart={(item) =>
+            addItem({
+              medicationId: item.id,
+              name: item.name,
+              code: item.code,
+              stockQuantity: item.stockQuantity,
+            })
+          }
           onPreviousPage={() => setPage((current) => Math.max(1, current - 1))}
           onNextPage={() => setPage((current) => Math.min(totalPages, current + 1))}
         />

@@ -9,6 +9,7 @@ interface MedicationListProps {
   totalPages: number
   totalCount: number
   onSelectMedication: (id: number) => void
+  onAddToCart: (item: MedicationListItem) => void
   onPreviousPage: () => void
   onNextPage: () => void
 }
@@ -22,6 +23,7 @@ export function MedicationList({
   totalPages,
   totalCount,
   onSelectMedication,
+  onAddToCart,
   onPreviousPage,
   onNextPage,
 }: MedicationListProps) {
@@ -43,19 +45,30 @@ export function MedicationList({
             ) : (
               items.map((item) => {
                 const isSelected = item.id === selectedMedicationId
+                const isLowStock = item.stockQuantity <= item.minimumStockLevel
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`med-list__row ${isSelected ? 'is-selected' : ''}`}
-                    onClick={() => onSelectMedication(item.id)}
-                  >
-                    <div className="med-list__name">{item.name}</div>
-                    <div className="med-list__meta">
-                      <span>{item.code}</span>
-                      <span>Stock: {item.stockQuantity}</span>
-                    </div>
-                  </button>
+                  <div key={item.id} className={`med-list__row ${isSelected ? 'is-selected' : ''}`}>
+                    <button
+                      type="button"
+                      className="med-list__rowButton"
+                      onClick={() => onSelectMedication(item.id)}
+                    >
+                      <div className="med-list__name">{item.name}</div>
+                      <div className="med-list__meta">
+                        <span>{item.code}</span>
+                        <span>Stock: {item.stockQuantity}</span>
+                      </div>
+                      {isLowStock ? <div className="low-stock-text">Low stock</div> : null}
+                    </button>
+                    <button
+                      type="button"
+                      className="med-list__addBtn"
+                      onClick={() => onAddToCart(item)}
+                      disabled={item.stockQuantity <= 0}
+                    >
+                      Add to cart
+                    </button>
+                  </div>
                 )
               })
             )}

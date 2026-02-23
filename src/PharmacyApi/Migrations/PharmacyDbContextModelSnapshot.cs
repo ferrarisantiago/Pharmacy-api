@@ -17,6 +17,198 @@ namespace PharmacyApi.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.10");
 
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex");
+
+                    b.ToTable("AspNetRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RoleId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetRoleClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserLogins", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RoleId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetUserRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("PharmacyApi.Entities.ApplicationUser", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex");
+
+                    b.ToTable("AspNetUsers", (string)null);
+                });
+
             modelBuilder.Entity("PharmacyApi.Entities.Medication", b =>
                 {
                     b.Property<int>("Id")
@@ -42,6 +234,11 @@ namespace PharmacyApi.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("MinimumStockLevel")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(5);
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -64,6 +261,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-001",
                             Description = "Antibiotic capsule used for bacterial infections.",
                             Indications = "Respiratory tract infections, ear infections, skin infections.",
+                            MinimumStockLevel = 10,
                             Name = "Amoxicillin 500mg",
                             StockQuantity = 120
                         },
@@ -73,6 +271,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-002",
                             Description = "Nonsteroidal anti-inflammatory tablet for pain and fever relief.",
                             Indications = "Headache, muscle pain, fever, mild arthritis pain.",
+                            MinimumStockLevel = 15,
                             Name = "Ibuprofen 200mg",
                             StockQuantity = 300
                         },
@@ -82,6 +281,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-003",
                             Description = "Analgesic and antipyretic tablet.",
                             Indications = "Fever, headache, minor aches and pains.",
+                            MinimumStockLevel = 20,
                             Name = "Paracetamol 500mg",
                             StockQuantity = 450
                         },
@@ -92,6 +292,7 @@ namespace PharmacyApi.Migrations
                             Description = "Oral antidiabetic medication.",
                             ImageUrl = "https://example.com/images/metformin-500.jpg",
                             Indications = "Type 2 diabetes mellitus blood sugar control.",
+                            MinimumStockLevel = 10,
                             Name = "Metformin 500mg",
                             StockQuantity = 180
                         },
@@ -102,6 +303,7 @@ namespace PharmacyApi.Migrations
                             Description = "Lipid-lowering statin tablet.",
                             ImageUrl = "https://example.com/images/atorvastatin-20.jpg",
                             Indications = "High cholesterol, cardiovascular risk reduction.",
+                            MinimumStockLevel = 10,
                             Name = "Atorvastatin 20mg",
                             StockQuantity = 140
                         },
@@ -111,6 +313,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-006",
                             Description = "ACE inhibitor tablet.",
                             Indications = "Hypertension, heart failure, post-myocardial infarction care.",
+                            MinimumStockLevel = 10,
                             Name = "Lisinopril 10mg",
                             StockQuantity = 210
                         },
@@ -121,6 +324,7 @@ namespace PharmacyApi.Migrations
                             Description = "Proton pump inhibitor capsule.",
                             ImageUrl = "https://example.com/images/omeprazole-20.jpg",
                             Indications = "GERD, gastric ulcer, acid reflux symptoms.",
+                            MinimumStockLevel = 10,
                             Name = "Omeprazole 20mg",
                             StockQuantity = 260
                         },
@@ -130,6 +334,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-008",
                             Description = "Antihistamine tablet for allergy relief.",
                             Indications = "Allergic rhinitis, urticaria, sneezing and itchy eyes.",
+                            MinimumStockLevel = 10,
                             Name = "Cetirizine 10mg",
                             StockQuantity = 330
                         },
@@ -140,6 +345,7 @@ namespace PharmacyApi.Migrations
                             Description = "Short-acting bronchodilator inhaler.",
                             ImageUrl = "https://example.com/images/salbutamol-100.jpg",
                             Indications = "Asthma symptom relief and bronchospasm treatment.",
+                            MinimumStockLevel = 100,
                             Name = "Salbutamol Inhaler 100mcg",
                             StockQuantity = 95
                         },
@@ -149,6 +355,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-010",
                             Description = "Macrolide antibiotic tablet.",
                             Indications = "Respiratory infections, skin infections, sinusitis.",
+                            MinimumStockLevel = 10,
                             Name = "Azithromycin 250mg",
                             StockQuantity = 110
                         });
@@ -160,7 +367,14 @@ namespace PharmacyApi.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("CreatedAtUtc")
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CancelledReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("CustomerName")
@@ -168,7 +382,7 @@ namespace PharmacyApi.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime?>("DeliveredAtUtc")
+                    b.Property<DateTime?>("DeliveredAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Status")
@@ -187,8 +401,18 @@ namespace PharmacyApi.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("MedicationCodeSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("MedicationId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("MedicationNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("OrderId")
                         .HasColumnType("INTEGER");
@@ -204,6 +428,57 @@ namespace PharmacyApi.Migrations
                         .IsUnique();
 
                     b.ToTable("OrderItems");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.HasOne("PharmacyApi.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.HasOne("PharmacyApi.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PharmacyApi.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.HasOne("PharmacyApi.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PharmacyApi.Entities.OrderItem", b =>

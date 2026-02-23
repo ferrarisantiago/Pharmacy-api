@@ -1,102 +1,178 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PharmacyApi.Auth;
 using PharmacyApi.Data;
 using PharmacyApi.Dtos;
+using PharmacyApi.Entities;
 
 namespace PharmacyApi.Controllers;
 
 [ApiController]
 [Route("api/storage/orders")]
-public class StorageOrdersController(PharmacyDbContext dbContext) : ControllerBase
+[Authorize(Roles = IdentitySeedService.StorageRole)]
+public class StorageOrdersController(PharmacyDbContext dbContext, ILogger<StorageOrdersController> logger) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyCollection<OrderDto>>> GetOrders([FromQuery] string status = "Pending")
+    public async Task<ActionResult<IReadOnlyCollection<OrderSummaryDto>>> GetPendingOrders()
     {
-        var normalizedStatus = status.Trim();
-        if (string.IsNullOrWhiteSpace(normalizedStatus))
-        {
-            return BadRequest(new { message = "status query parameter is required." });
-        }
-
         var orders = await dbContext.Orders
             .AsNoTracking()
-            .Include(o => o.Items)
-            .ThenInclude(oi => oi.Medication)
-            .Where(o => o.Status.ToLower() == normalizedStatus.ToLower())
-            .OrderBy(o => o.Id)
-            .Select(o => new OrderDto(
+            .Where(o => o.Status == OrderStatus.Pending)
+            .OrderByDescending(o => o.CreatedAt)
+            .Select(o => new OrderSummaryDto(
                 o.Id,
                 o.CustomerName,
-                o.Status,
-                o.CreatedAtUtc,
-                o.DeliveredAtUtc,
-                o.Items
-                    .Select(oi => new OrderItemDto(
-                        oi.MedicationId,
-                        oi.Medication.Code,
-                        oi.Medication.Name,
-                        oi.Quantity))
-                    .ToList()))
+                o.Status.ToString(),
+                o.CreatedAt,
+                o.DeliveredAt,
+                o.CancelledAt,
+                o.Items.Count,
+                o.Items.Sum(i => i.Quantity)))
             .ToListAsync();
 
         return Ok(orders);
     }
 
     [HttpPost("{id:int}/deliver")]
-    public async Task<ActionResult<OrderDto>> DeliverOrder(int id)
+    public async Task<ActionResult<OrderDetailsDto>> DeliverOrder(int id)
     {
+        logger.LogInformation("Delivery requested for order {OrderId}.", id);
+
         await using var transaction = await dbContext.Database.BeginTransactionAsync();
 
         var order = await dbContext.Orders
             .Include(o => o.Items)
-            .ThenInclude(oi => oi.Medication)
             .FirstOrDefaultAsync(o => o.Id == id);
 
         if (order is null)
         {
-            return NotFound(new { message = $"Order with id {id} was not found." });
+            logger.LogWarning("Delivery failed for order {OrderId}: order not found.", id);
+            return ProblemResponse(StatusCodes.Status404NotFound, "Order not found", $"Order with id {id} was not found.");
         }
 
-        if (!string.Equals(order.Status, "Pending", StringComparison.OrdinalIgnoreCase))
+        if (order.Status != OrderStatus.Pending)
         {
-            return Conflict(new { message = $"Order {id} is in '{order.Status}' status and cannot be delivered." });
+            logger.LogWarning("Delivery rejected for order {OrderId}: current status is {Status}.", id, order.Status);
+            return ProblemResponse(
+                StatusCodes.Status409Conflict,
+                "Order cannot be delivered",
+                $"Order {id} is in '{order.Status}' status and cannot be delivered.");
         }
+
+        var medicationIds = order.Items.Select(i => i.MedicationId).Distinct().ToList();
+        var medications = await dbContext.Medications
+            .Where(m => medicationIds.Contains(m.Id))
+            .ToDictionaryAsync(m => m.Id);
 
         foreach (var item in order.Items)
         {
-            if (item.Medication.StockQuantity < item.Quantity)
+            if (!medications.TryGetValue(item.MedicationId, out var medication))
             {
-                return Conflict(new
-                {
-                    message =
-                        $"Stock changed for medication {item.MedicationId} ({item.Medication.Name}). Requested {item.Quantity}, available {item.Medication.StockQuantity}."
-                });
+                logger.LogWarning("Delivery failed for order {OrderId}: medication {MedicationId} no longer exists.", id, item.MedicationId);
+                return ProblemResponse(
+                    StatusCodes.Status409Conflict,
+                    "Stock changed",
+                    $"Medication {item.MedicationId} is no longer available for delivery.");
+            }
+
+            if (medication.StockQuantity < item.Quantity)
+            {
+                logger.LogWarning(
+                    "Delivery conflict for order {OrderId}: medication {MedicationId} requested {Requested} but only {Available} available.",
+                    id,
+                    item.MedicationId,
+                    item.Quantity,
+                    medication.StockQuantity);
+
+                return ProblemResponse(
+                    StatusCodes.Status409Conflict,
+                    "Stock changed",
+                    $"Stock changed for medication {item.MedicationId} ({item.MedicationNameSnapshot}). Requested {item.Quantity}, available {medication.StockQuantity}.");
             }
         }
 
         foreach (var item in order.Items)
         {
-            item.Medication.StockQuantity -= item.Quantity;
+            var medication = medications[item.MedicationId];
+            medication.StockQuantity -= item.Quantity;
         }
 
-        order.Status = "Delivered";
-        order.DeliveredAtUtc = DateTime.UtcNow;
+        order.Status = OrderStatus.Delivered;
+        order.DeliveredAt = DateTime.UtcNow;
 
         await dbContext.SaveChangesAsync();
         await transaction.CommitAsync();
 
-        var response = new OrderDto(
+        logger.LogInformation("Order {OrderId} delivered successfully at {DeliveredAt}.", id, order.DeliveredAt);
+
+        return Ok(MapOrderDetails(order));
+    }
+
+    [HttpPost("{id:int}/cancel")]
+    public async Task<ActionResult<OrderDetailsDto>> CancelOrder(int id, [FromBody] CancelOrderRequestDto? request)
+    {
+        logger.LogInformation("Cancellation requested for order {OrderId}.", id);
+
+        var order = await dbContext.Orders
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order is null)
+        {
+            logger.LogWarning("Cancellation failed for order {OrderId}: order not found.", id);
+            return ProblemResponse(StatusCodes.Status404NotFound, "Order not found", $"Order with id {id} was not found.");
+        }
+
+        if (order.Status != OrderStatus.Pending)
+        {
+            logger.LogWarning("Cancellation rejected for order {OrderId}: current status is {Status}.", id, order.Status);
+            return ProblemResponse(
+                StatusCodes.Status409Conflict,
+                "Order cannot be cancelled",
+                "Only pending orders can be cancelled.");
+        }
+
+        order.Status = OrderStatus.Cancelled;
+        order.CancelledAt = DateTime.UtcNow;
+        order.CancelledReason = string.IsNullOrWhiteSpace(request?.CancelledReason)
+            ? null
+            : request!.CancelledReason.Trim();
+
+        await dbContext.SaveChangesAsync();
+
+        logger.LogInformation("Order {OrderId} cancelled successfully at {CancelledAt}.", id, order.CancelledAt);
+
+        return Ok(MapOrderDetails(order));
+    }
+
+    private static OrderDetailsDto MapOrderDetails(Order order) =>
+        new(
             order.Id,
             order.CustomerName,
-            order.Status,
-            order.CreatedAtUtc,
-            order.DeliveredAtUtc,
-            order.Items.Select(oi => new OrderItemDto(
-                oi.MedicationId,
-                oi.Medication.Code,
-                oi.Medication.Name,
-                oi.Quantity)).ToList());
+            order.Status.ToString(),
+            order.CreatedAt,
+            order.DeliveredAt,
+            order.CancelledAt,
+            order.CancelledReason,
+            order.Items
+                .OrderBy(i => i.Id)
+                .Select(i => new OrderDetailsItemDto(
+                    i.MedicationId,
+                    i.MedicationNameSnapshot,
+                    i.MedicationCodeSnapshot,
+                    i.Quantity))
+                .ToList());
 
-        return Ok(response);
+    private ActionResult ProblemResponse(int statusCode, string title, string detail)
+    {
+        var problem = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = title,
+            Detail = detail
+        };
+
+        return new ObjectResult(problem) { StatusCode = statusCode };
     }
 }

@@ -1,8 +1,11 @@
+import { authFetch, toQueryString } from './http'
+
 export interface MedicationListItem {
   id: number
   code: string
   name: string
   stockQuantity: number
+  minimumStockLevel: number
   imageUrl?: string | null
 }
 
@@ -13,6 +16,7 @@ export interface MedicationDetails {
   description: string
   indications: string
   stockQuantity: number
+  minimumStockLevel: number
   imageUrl?: string | null
 }
 
@@ -32,43 +36,7 @@ interface BackendPagedResponse<T> {
   totalPages?: number
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '')
 export const MEDICATIONS_PAGE_SIZE = 10
-
-if (!API_BASE_URL) {
-  throw new Error('VITE_API_BASE_URL is not set.')
-}
-
-function toQueryString(params: Record<string, string | number | undefined>) {
-  const searchParams = new URLSearchParams()
-
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== '') {
-      searchParams.set(key, String(value))
-    }
-  }
-
-  return searchParams.toString()
-}
-
-async function fetchJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`)
-
-  if (!response.ok) {
-    let message = `Request failed with status ${response.status}`
-
-    try {
-      const errorBody = (await response.json()) as { message?: string; title?: string }
-      message = errorBody.message ?? errorBody.title ?? message
-    } catch {
-      // Ignore JSON parse errors for non-JSON responses.
-    }
-
-    throw new Error(message)
-  }
-
-  return (await response.json()) as T
-}
 
 function isBackendPagedResponse<T>(value: unknown): value is BackendPagedResponse<T> {
   if (!value || typeof value !== 'object') {
@@ -96,7 +64,7 @@ export async function fetchMedications(params: {
     pageSize,
   })
 
-  const data = await fetchJson<unknown>(`/api/medications?${queryString}`)
+  const data = await authFetch<unknown>(`/api/medications?${queryString}`)
 
   if (Array.isArray(data)) {
     const allItems = data as MedicationListItem[]
@@ -134,5 +102,5 @@ export async function fetchMedications(params: {
 }
 
 export function fetchMedicationDetails(id: number): Promise<MedicationDetails> {
-  return fetchJson<MedicationDetails>(`/api/medications/${id}`)
+  return authFetch<MedicationDetails>(`/api/medications/${id}`)
 }

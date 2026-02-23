@@ -7,5 +7,6 @@ public record MedicationDetailDto(
     string Description,
     string Indications,
     string? ImageUrl,
-    int StockQuantity
+    int StockQuantity,
+    int MinimumStockLevel
 );

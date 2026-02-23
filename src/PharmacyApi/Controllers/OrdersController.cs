@@ -1,5 +1,8 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PharmacyApi.Auth;
 using PharmacyApi.Data;
 using PharmacyApi.Dtos;
 using PharmacyApi.Entities;
@@ -8,14 +11,21 @@ namespace PharmacyApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = IdentitySeedService.PharmacistRole)]
 public class OrdersController(PharmacyDbContext dbContext) : ControllerBase
 {
     [HttpPost]
-    public async Task<ActionResult<OrderDto>> CreateOrder([FromBody] CreateOrderRequestDto request)
+    public async Task<ActionResult<OrderDetailsDto>> CreateOrder([FromBody] CreateOrderRequestDto request)
     {
-        if (string.IsNullOrWhiteSpace(request.CustomerName))
+        var customerName = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(customerName))
         {
-            return BadRequest(new { message = "customerName is required." });
+            return ProblemResponse(StatusCodes.Status400BadRequest, "Invalid user", "Authenticated user email could not be resolved.");
+        }
+
+        if (request.Items is null || request.Items.Count == 0)
+        {
+            return ProblemResponse(StatusCodes.Status400BadRequest, "Invalid request", "At least one order item is required.");
         }
 
         var normalizedItems = request.Items
@@ -23,12 +33,19 @@ public class OrdersController(PharmacyDbContext dbContext) : ControllerBase
             .Select(g => new { MedicationId = g.Key, Quantity = g.Sum(x => x.Quantity) })
             .ToList();
 
+        var validationErrors = new List<string>();
+        foreach (var item in normalizedItems)
+        {
+            if (item.Quantity <= 0)
+            {
+                validationErrors.Add($"Quantity for medication id {item.MedicationId} must be greater than 0.");
+            }
+        }
+
         var medicationIds = normalizedItems.Select(i => i.MedicationId).Distinct().ToList();
         var medications = await dbContext.Medications
             .Where(m => medicationIds.Contains(m.Id))
             .ToDictionaryAsync(m => m.Id);
-
-        var validationErrors = new List<string>();
 
         foreach (var item in normalizedItems)
         {
@@ -38,13 +55,7 @@ public class OrdersController(PharmacyDbContext dbContext) : ControllerBase
                 continue;
             }
 
-            if (item.Quantity <= 0)
-            {
-                validationErrors.Add($"Quantity for medication id {item.MedicationId} must be greater than 0.");
-                continue;
-            }
-
-            if (medication.StockQuantity < item.Quantity)
+            if (item.Quantity > 0 && medication.StockQuantity < item.Quantity)
             {
                 validationErrors.Add(
                     $"Insufficient stock for medication id {item.MedicationId}. Requested {item.Quantity}, available {medication.StockQuantity}.");
@@ -53,75 +64,110 @@ public class OrdersController(PharmacyDbContext dbContext) : ControllerBase
 
         if (validationErrors.Count > 0)
         {
-            return BadRequest(new { message = "Order validation failed.", errors = validationErrors });
+            var problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Order validation failed",
+                Detail = "One or more order items are invalid."
+            };
+            problem.Extensions["errors"] = validationErrors;
+            return new ObjectResult(problem) { StatusCode = StatusCodes.Status400BadRequest };
         }
 
         var order = new Order
         {
-            CustomerName = request.CustomerName.Trim(),
-            Status = "Pending",
-            CreatedAtUtc = DateTime.UtcNow,
-            Items = normalizedItems.Select(item => new OrderItem
+            CustomerName = customerName,
+            Status = OrderStatus.Pending,
+            CreatedAt = DateTime.UtcNow,
+            Items = normalizedItems.Select(item =>
             {
-                MedicationId = item.MedicationId,
-                Quantity = item.Quantity
+                var medication = medications[item.MedicationId];
+                return new OrderItem
+                {
+                    MedicationId = item.MedicationId,
+                    Quantity = item.Quantity,
+                    MedicationNameSnapshot = medication.Name,
+                    MedicationCodeSnapshot = medication.Code
+                };
             }).ToList()
         };
 
         dbContext.Orders.Add(order);
         await dbContext.SaveChangesAsync();
 
-        var response = await dbContext.Orders
+        return CreatedAtAction(nameof(GetOrderById), new { id = order.Id }, MapOrderDetails(order));
+    }
+
+    [HttpGet("my")]
+    public async Task<ActionResult<IReadOnlyCollection<OrderSummaryDto>>> GetMyOrders()
+    {
+        var customerName = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(customerName))
+        {
+            return ProblemResponse(StatusCodes.Status400BadRequest, "Invalid user", "Authenticated user email could not be resolved.");
+        }
+
+        var orders = await dbContext.Orders
             .AsNoTracking()
-            .Include(o => o.Items)
-            .ThenInclude(oi => oi.Medication)
-            .Where(o => o.Id == order.Id)
-            .Select(o => new OrderDto(
+            .Where(o => o.CustomerName.ToLower() == customerName.ToLower())
+            .OrderByDescending(o => o.CreatedAt)
+            .Select(o => new OrderSummaryDto(
                 o.Id,
                 o.CustomerName,
-                o.Status,
-                o.CreatedAtUtc,
-                o.DeliveredAtUtc,
-                o.Items
-                    .Select(oi => new OrderItemDto(
-                        oi.MedicationId,
-                        oi.Medication.Code,
-                        oi.Medication.Name,
-                        oi.Quantity))
-                    .ToList()))
-            .FirstAsync();
+                o.Status.ToString(),
+                o.CreatedAt,
+                o.DeliveredAt,
+                o.CancelledAt,
+                o.Items.Count,
+                o.Items.Sum(i => i.Quantity)))
+            .ToListAsync();
 
-        return CreatedAtAction(nameof(GetOrderById), new { id = response.Id }, response);
+        return Ok(orders);
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<OrderDto>> GetOrderById(int id)
+    public async Task<ActionResult<OrderDetailsDto>> GetOrderById(int id)
     {
         var order = await dbContext.Orders
             .AsNoTracking()
             .Include(o => o.Items)
-            .ThenInclude(oi => oi.Medication)
-            .Where(o => o.Id == id)
-            .Select(o => new OrderDto(
-                o.Id,
-                o.CustomerName,
-                o.Status,
-                o.CreatedAtUtc,
-                o.DeliveredAtUtc,
-                o.Items
-                    .Select(oi => new OrderItemDto(
-                        oi.MedicationId,
-                        oi.Medication.Code,
-                        oi.Medication.Name,
-                        oi.Quantity))
-                    .ToList()))
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(o => o.Id == id);
 
         if (order is null)
         {
-            return NotFound(new { message = $"Order with id {id} was not found." });
+            return ProblemResponse(StatusCodes.Status404NotFound, "Order not found", $"Order with id {id} was not found.");
         }
 
-        return Ok(order);
+        return Ok(MapOrderDetails(order));
+    }
+
+    private static OrderDetailsDto MapOrderDetails(Order order) =>
+        new(
+            order.Id,
+            order.CustomerName,
+            order.Status.ToString(),
+            order.CreatedAt,
+            order.DeliveredAt,
+            order.CancelledAt,
+            order.CancelledReason,
+            order.Items
+                .OrderBy(i => i.Id)
+                .Select(i => new OrderDetailsItemDto(
+                    i.MedicationId,
+                    i.MedicationNameSnapshot,
+                    i.MedicationCodeSnapshot,
+                    i.Quantity))
+                .ToList());
+
+    private ActionResult ProblemResponse(int statusCode, string title, string detail)
+    {
+        var problem = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = title,
+            Detail = detail
+        };
+
+        return new ObjectResult(problem) { StatusCode = statusCode };
     }
 }

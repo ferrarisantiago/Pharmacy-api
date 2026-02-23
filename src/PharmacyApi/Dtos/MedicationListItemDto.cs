@@ -5,5 +5,6 @@ public record MedicationListItemDto(
     string Code,
     string Name,
     string? ImageUrl,
-    int StockQuantity
+    int StockQuantity,
+    int MinimumStockLevel
 );
