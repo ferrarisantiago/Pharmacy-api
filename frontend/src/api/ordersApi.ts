@@ -77,6 +77,10 @@ export function fetchPendingStorageOrders() {
   return authFetch<OrderSummary[]>('/api/storage/orders')
 }
 
+export function fetchStorageOrderDetails(orderId: number) {
+  return authFetch<OrderDetails>(`/api/storage/orders/${orderId}`)
+}
+
 export function deliverStorageOrder(orderId: number) {
   return authFetch<OrderDetails>(`/api/storage/orders/${orderId}/deliver`, { method: 'POST' })
 }

@@ -7,6 +7,7 @@ public static class IdentitySeedService
 {
     public const string PharmacistRole = "Pharmacist";
     public const string StorageRole = "Storage";
+    public const string SupervisorRole = "Supervisor";
 
     public static async Task SeedDevelopmentUsersAsync(IServiceProvider services)
     {
@@ -17,9 +18,11 @@ public static class IdentitySeedService
 
         await EnsureRoleAsync(roleManager, PharmacistRole, logger);
         await EnsureRoleAsync(roleManager, StorageRole, logger);
+        await EnsureRoleAsync(roleManager, SupervisorRole, logger);
 
         await EnsureUserAsync(userManager, "pharmacist@local", "Password123!", PharmacistRole, logger);
         await EnsureUserAsync(userManager, "storage@local", "Password123!", StorageRole, logger);
+        await EnsureUserAsync(userManager, "supervisor@local", "Password123!", SupervisorRole, logger);
     }
 
     private static async Task EnsureRoleAsync(RoleManager<IdentityRole> roleManager, string roleName, ILogger logger)
@@ -52,7 +55,8 @@ public static class IdentitySeedService
             {
                 UserName = email,
                 Email = email,
-                EmailConfirmed = true
+                EmailConfirmed = true,
+                IsActive = true
             };
 
             var createResult = await userManager.CreateAsync(user, password);

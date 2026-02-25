@@ -23,6 +23,10 @@ public class Medication
 
     public int StockQuantity { get; set; }
     public int MinimumStockLevel { get; set; } = 5;
+    public bool IsDeleted { get; set; } = false;
+    public Guid? SupplierId { get; set; }
 
     public List<OrderItem> OrderItems { get; set; } = [];
+    public Supplier? Supplier { get; set; }
+    public List<StockMovement> StockMovements { get; set; } = [];
 }

@@ -9,6 +9,10 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Id
     public DbSet<Medication> Medications => Set<Medication>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+    public DbSet<PurchaseOrderItem> PurchaseOrderItems => Set<PurchaseOrderItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -17,6 +21,9 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Id
         modelBuilder.Entity<Medication>()
             .HasIndex(m => m.Code)
             .IsUnique();
+
+        modelBuilder.Entity<Supplier>()
+            .HasIndex(s => s.Name);
 
         modelBuilder.Entity<Order>()
             .Property(o => o.CustomerName)
@@ -43,6 +50,102 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Id
         modelBuilder.Entity<Medication>()
             .Property(m => m.MinimumStockLevel)
             .HasDefaultValue(5);
+
+        modelBuilder.Entity<Medication>()
+            .Property(m => m.IsDeleted)
+            .HasDefaultValue(false);
+
+        modelBuilder.Entity<Medication>()
+            .HasOne(m => m.Supplier)
+            .WithMany(s => s.Medications)
+            .HasForeignKey(m => m.SupplierId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<ApplicationUser>()
+            .Property(u => u.IsActive)
+            .HasDefaultValue(true);
+
+        modelBuilder.Entity<Supplier>()
+            .Property(s => s.IsActive)
+            .HasDefaultValue(true);
+
+        modelBuilder.Entity<Supplier>()
+            .Property(s => s.CreatedAt);
+
+        modelBuilder.Entity<StockMovement>()
+            .HasKey(sm => sm.Id);
+
+        modelBuilder.Entity<StockMovement>()
+            .Property(sm => sm.Type)
+            .HasConversion<string>()
+            .HasMaxLength(50);
+
+        modelBuilder.Entity<StockMovement>()
+            .Property(sm => sm.Notes)
+            .HasMaxLength(500);
+
+        modelBuilder.Entity<StockMovement>()
+            .Property(sm => sm.CreatedAt);
+
+        modelBuilder.Entity<StockMovement>()
+            .HasIndex(sm => new { sm.MedicationId, sm.CreatedAt });
+
+        modelBuilder.Entity<StockMovement>()
+            .HasOne(sm => sm.Medication)
+            .WithMany(m => m.StockMovements)
+            .HasForeignKey(sm => sm.MedicationId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<StockMovement>()
+            .HasOne(sm => sm.CreatedByUser)
+            .WithMany()
+            .HasForeignKey(sm => sm.CreatedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<PurchaseOrder>()
+            .HasKey(po => po.Id);
+
+        modelBuilder.Entity<PurchaseOrder>()
+            .Property(po => po.Status)
+            .HasConversion<string>()
+            .HasMaxLength(50);
+
+        modelBuilder.Entity<PurchaseOrder>()
+            .Property(po => po.CreatedAt);
+
+        modelBuilder.Entity<PurchaseOrder>()
+            .HasIndex(po => new { po.Status, po.CreatedAt });
+
+        modelBuilder.Entity<PurchaseOrder>()
+            .HasOne(po => po.Supplier)
+            .WithMany(s => s.PurchaseOrders)
+            .HasForeignKey(po => po.SupplierId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<PurchaseOrder>()
+            .HasOne(po => po.CreatedByUser)
+            .WithMany()
+            .HasForeignKey(po => po.CreatedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<PurchaseOrderItem>()
+            .HasKey(poi => poi.Id);
+
+        modelBuilder.Entity<PurchaseOrderItem>()
+            .HasIndex(poi => new { poi.PurchaseOrderId, poi.MedicationId })
+            .IsUnique();
+
+        modelBuilder.Entity<PurchaseOrderItem>()
+            .HasOne(poi => poi.PurchaseOrder)
+            .WithMany(po => po.Items)
+            .HasForeignKey(poi => poi.PurchaseOrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<PurchaseOrderItem>()
+            .HasOne(poi => poi.Medication)
+            .WithMany()
+            .HasForeignKey(poi => poi.MedicationId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<OrderItem>()
             .Property(oi => oi.MedicationNameSnapshot)

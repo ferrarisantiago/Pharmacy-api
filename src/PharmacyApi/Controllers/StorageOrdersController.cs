@@ -1,17 +1,22 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using PharmacyApi.Auth;
 using PharmacyApi.Data;
 using PharmacyApi.Dtos;
 using PharmacyApi.Entities;
+using PharmacyApi.Services;
 
 namespace PharmacyApi.Controllers;
 
 [ApiController]
 [Route("api/storage/orders")]
-[Authorize(Roles = IdentitySeedService.StorageRole)]
-public class StorageOrdersController(PharmacyDbContext dbContext, ILogger<StorageOrdersController> logger) : ControllerBase
+[Authorize(Roles = IdentitySeedService.StorageRole + "," + IdentitySeedService.SupervisorRole)]
+public class StorageOrdersController(
+    PharmacyDbContext dbContext,
+    ILogger<StorageOrdersController> logger,
+    MedicationService medicationService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyCollection<OrderSummaryDto>>> GetPendingOrders()
@@ -34,12 +39,33 @@ public class StorageOrdersController(PharmacyDbContext dbContext, ILogger<Storag
         return Ok(orders);
     }
 
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<OrderDetailsDto>> GetPendingOrderById(int id)
+    {
+        var order = await dbContext.Orders
+            .AsNoTracking()
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.Id == id && o.Status == OrderStatus.Pending);
+
+        if (order is null)
+        {
+            return ProblemResponse(StatusCodes.Status404NotFound, "Order not found", $"Pending order with id {id} was not found.");
+        }
+
+        return Ok(MapOrderDetails(order));
+    }
+
     [HttpPost("{id:int}/deliver")]
     public async Task<ActionResult<OrderDetailsDto>> DeliverOrder(int id)
     {
         logger.LogInformation("Delivery requested for order {OrderId}.", id);
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync();
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return ProblemResponse(StatusCodes.Status400BadRequest, "Invalid user", "Authenticated user id could not be resolved.");
+        }
 
         var order = await dbContext.Orders
             .Include(o => o.Items)
@@ -94,8 +120,22 @@ public class StorageOrdersController(PharmacyDbContext dbContext, ILogger<Storag
 
         foreach (var item in order.Items)
         {
-            var medication = medications[item.MedicationId];
-            medication.StockQuantity -= item.Quantity;
+            var updateResult = await medicationService.UpdateStockAsync(
+                item.MedicationId,
+                -item.Quantity,
+                StockMovementType.Sale,
+                userId,
+                referenceId: null,
+                notes: $"Order #{order.Id} delivered.",
+                saveChanges: false);
+
+            if (updateResult.Status != MedicationStockUpdateStatus.Success)
+            {
+                return ProblemResponse(
+                    StatusCodes.Status409Conflict,
+                    "Stock changed",
+                    updateResult.ErrorMessage ?? $"Stock update failed for medication {item.MedicationId}.");
+            }
         }
 
         order.Status = OrderStatus.Delivered;

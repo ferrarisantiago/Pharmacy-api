@@ -72,6 +72,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (error instanceof ApiError && error.status === 401) {
             throw new Error('Invalid email or password.')
           }
+          if (error instanceof ApiError && error.status === 403) {
+            throw new Error(error.message || 'User is deactivated.')
+          }
           throw error
         }
       },

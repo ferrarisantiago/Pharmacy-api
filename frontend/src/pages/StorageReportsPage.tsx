@@ -51,16 +51,16 @@ export function StorageReportsPage() {
         {!loading && !error && report ? (
           <div className="report-stats">
             <div className="report-stat">
-              <div className="details-label">Date</div>
-              <div className="details-value">{report.date}</div>
+              <div className="report-stat__label">Date (UTC)</div>
+              <div className="report-stat__value report-stat__value--small">{report.date}</div>
             </div>
             <div className="report-stat">
-              <div className="details-label">Delivered Orders</div>
-              <div className="details-value">{report.deliveredOrdersCount}</div>
+              <div className="report-stat__label">Delivered Orders</div>
+              <div className="report-stat__value">{report.deliveredOrdersCount}</div>
             </div>
             <div className="report-stat">
-              <div className="details-label">Total Quantity Delivered</div>
-              <div className="details-value">{report.deliveredItemsTotalQuantity}</div>
+              <div className="report-stat__label">Delivered Quantity</div>
+              <div className="report-stat__value">{report.deliveredItemsTotalQuantity}</div>
             </div>
           </div>
         ) : null}
@@ -86,7 +86,7 @@ export function StorageReportsPage() {
                     <tr>
                       <th>Name</th>
                       <th>Code</th>
-                      <th>Qty</th>
+                      <th className="report-table__num">Qty</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -94,7 +94,7 @@ export function StorageReportsPage() {
                       <tr key={`${item.medicationId}-${item.code}`}>
                         <td>{item.name}</td>
                         <td>{item.code}</td>
-                        <td>{item.totalQuantitySold}</td>
+                        <td className="report-table__num">{item.totalQuantitySold}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -1,0 +1,738 @@
+.adminList {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.med-layout.admin-page {
+  width: min(1320px, 100%);
+  grid-template-columns: minmax(420px, 480px) minmax(0, 1fr);
+}
+
+.adminRow {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 10px 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 84%, var(--color-bg));
+  overflow-x: hidden;
+}
+
+.adminRow.is-deleted {
+  border-color: color-mix(in srgb, var(--color-danger) 20%, var(--color-border));
+  background: color-mix(in srgb, var(--color-danger) 4%, var(--color-surface));
+}
+
+.adminRowCell {
+  min-width: 0;
+}
+
+.adminRowCellLabel {
+  display: none;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.adminRowPrimary {
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-weight: 700;
+  line-height: 1.25;
+  word-break: normal;
+  overflow-wrap: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.adminRowCode {
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: normal;
+}
+
+.adminRowValue {
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adminRowSubtle {
+  margin-top: 4px;
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adminRowMeta {
+  display: none;
+  min-width: 0;
+  align-items: center;
+  gap: 10px 12px;
+  flex-wrap: wrap;
+}
+
+.adminRowMetaItem {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg) 55%, var(--color-surface));
+}
+
+.adminRowMetaLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.adminRowMetaValue {
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  word-break: normal;
+}
+
+.adminRowActions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adminRowActions > button {
+  flex: 0 0 auto;
+  min-width: 92px;
+}
+
+.adminRowSelect {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+}
+
+.adminRowSelect--mobile {
+  display: none;
+}
+
+.adminGridTable {
+  gap: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 84%, var(--color-bg));
+  overflow: hidden;
+}
+
+.adminGridHeader {
+  display: none;
+}
+
+.adminGridRow {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.gridTable {
+  gap: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 84%, var(--color-bg));
+  overflow: hidden;
+}
+
+.gridTableHeader {
+  display: none;
+}
+
+.gridTableHeader > div {
+  min-width: 0;
+}
+
+.gridRow {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.colCode,
+.colName,
+.colStock,
+.colActions,
+.colEmail,
+.colRole,
+.colStatus,
+.colContact,
+.colQty,
+.colCreated,
+.colItems {
+  min-width: 0;
+}
+
+.adminRow--medication {
+  grid-template-columns: 90px minmax(0, 1fr) 70px auto;
+  grid-template-areas: "code name stock actions";
+}
+
+.adminRow--medication .adminRowCell--code {
+  grid-area: code;
+}
+
+.adminRow--medication .adminRowCell--name {
+  grid-area: name;
+}
+
+.adminRow--medication .adminRowCell--stock {
+  grid-area: stock;
+  text-align: right;
+}
+
+.adminRow--medication .adminRowActions {
+  grid-area: actions;
+}
+
+.adminRow--user {
+  grid-template-columns: minmax(0, 1fr) 120px 110px auto;
+  grid-template-areas: "email role status actions";
+}
+
+.adminRow--user .adminRowCell--email {
+  grid-area: email;
+}
+
+.adminRow--user .adminRowCell--role {
+  grid-area: role;
+}
+
+.adminRow--user .adminRowCell--status {
+  grid-area: status;
+}
+
+.adminRow--user .adminRowActions {
+  grid-area: actions;
+}
+
+@media (min-width: 768px) {
+  .adminGridHeader {
+    display: grid;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-text-secondary);
+    background: color-mix(in srgb, var(--color-bg) 58%, var(--color-surface));
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+  }
+
+  .adminGridHeader--medications,
+  .adminGridRow--medications {
+    grid-template-columns: 90px 1fr 70px 180px;
+  }
+
+  .adminGridHeader--users,
+  .adminGridRow--users {
+    grid-template-columns: 1fr 120px 110px auto;
+  }
+
+  .adminGridHeader--suppliers,
+  .adminGridRow--suppliers {
+    grid-template-columns: 1fr 150px 110px auto;
+  }
+
+  .adminGridHeader--movements,
+  .adminGridRow--movements {
+    grid-template-columns: 160px 110px 70px minmax(120px, 1fr) minmax(120px, 1fr);
+  }
+
+  .adminGridHeader--purchaseOrders,
+  .adminGridRow--purchaseOrders {
+    grid-template-columns: minmax(0, 1fr) 160px 110px 70px 170px;
+  }
+
+  .adminGridRow {
+    display: grid;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  .gridTableHeader {
+    display: grid;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-text-secondary);
+    background: color-mix(in srgb, var(--color-bg) 58%, var(--color-surface));
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+  }
+
+  .gridTable .adminRow,
+  .adminGridTable .adminRow {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 10px 12px;
+    gap: 10px 12px;
+    min-height: 48px;
+  }
+
+  .gridTable .adminRow + .adminRow,
+  .adminGridTable .adminRow + .adminRow {
+    border-top: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+  }
+
+  .gridTable .adminRow:hover,
+  .adminGridTable .adminRow:hover {
+    background: color-mix(in srgb, var(--color-primary-light) 16%, var(--color-surface));
+  }
+
+  .gridTable .adminRowCellLabel,
+  .gridTable .adminRowMeta,
+  .adminGridTable .adminRowCellLabel,
+  .adminGridTable .adminRowMeta {
+    display: none;
+  }
+
+  .gridTable .adminRowPrimary,
+  .adminGridTable .adminRowPrimary {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: normal;
+    overflow-wrap: normal;
+    -webkit-line-clamp: unset;
+    -webkit-box-orient: unset;
+  }
+
+  .gridTable .adminRowActions,
+  .adminGridTable .adminRowActions {
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+
+  .gridTable .adminRowActions > button,
+  .adminGridTable .adminRowActions > button {
+    min-width: 64px;
+    padding: 7px 10px;
+  }
+
+  .gridTable--medications .gridRow--medication {
+    grid-template-columns: 90px 1fr 70px 140px;
+    grid-template-areas: "code name stock actions";
+    align-items: center;
+  }
+
+  .gridTable--users .gridRow--user {
+    grid-template-columns: 1fr 120px 110px auto;
+    grid-template-areas: "email role status actions";
+    align-items: center;
+  }
+
+  .gridTable .colStock,
+  .adminGridTable .colStock {
+    text-align: right;
+  }
+
+  .gridTable .colActions,
+  .adminGridTable .colActions {
+    justify-self: end;
+  }
+
+  .gridTable--medications .adminRowActions > button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .gridTable--users .adminRowSelect--mobile {
+    display: none;
+  }
+
+  .adminGridRow--medications {
+    grid-template-areas: "code name stock actions";
+  }
+
+  .adminGridRow--medications .adminRowCell--code {
+    grid-area: code;
+  }
+
+  .adminGridRow--medications .adminRowCell--name {
+    grid-area: name;
+  }
+
+  .adminGridRow--medications .adminRowCell--stock {
+    grid-area: stock;
+  }
+
+  .adminGridRow--medications .adminRowActions {
+    grid-area: actions;
+  }
+
+  .adminGridRow--users {
+    grid-template-areas: "email role status actions";
+  }
+
+  .adminGridRow--users .adminRowCell--email {
+    grid-area: email;
+  }
+
+  .adminGridRow--users .adminRowCell--role {
+    grid-area: role;
+  }
+
+  .adminGridRow--users .adminRowCell--status {
+    grid-area: status;
+  }
+
+  .adminGridRow--users .adminRowActions {
+    grid-area: actions;
+  }
+
+  .adminGridRow--suppliers {
+    grid-template-areas: "name contact status actions";
+  }
+
+  .adminGridRow--suppliers .adminRowCell--name {
+    grid-area: name;
+  }
+
+  .adminGridRow--suppliers .adminRowCell--contact {
+    grid-area: contact;
+  }
+
+  .adminGridRow--suppliers .adminRowCell--status {
+    grid-area: status;
+  }
+
+  .adminGridRow--suppliers .adminRowActions {
+    grid-area: actions;
+  }
+
+  .adminGridRow--movements {
+    align-items: start;
+  }
+
+  .adminGridRow--movements > div {
+    min-width: 0;
+  }
+
+  .adminGridRow--purchaseOrders {
+    grid-template-areas: "name created status items actions";
+  }
+
+  .adminGridRow--purchaseOrders .adminRowCell--name {
+    grid-area: name;
+  }
+
+  .adminGridRow--purchaseOrders .adminRowCell--created {
+    grid-area: created;
+  }
+
+  .adminGridRow--purchaseOrders .adminRowCell--status {
+    grid-area: status;
+  }
+
+  .adminGridRow--purchaseOrders .adminRowCell--items {
+    grid-area: items;
+  }
+
+  .adminGridRow--purchaseOrders .adminRowActions {
+    grid-area: actions;
+  }
+}
+
+@media (max-width: 1100px) {
+  .adminRow--medication {
+    grid-template-columns: 90px minmax(0, 1fr) 70px;
+    grid-template-areas:
+      "code name stock"
+      "actions actions actions";
+    align-items: start;
+  }
+
+  .adminRow--user {
+    grid-template-columns: minmax(0, 1fr) 120px 110px;
+    grid-template-areas:
+      "email role status"
+      "actions actions actions";
+    align-items: start;
+  }
+
+  .adminRowActions {
+    justify-content: flex-start;
+    padding-top: 2px;
+  }
+}
+
+@media (max-width: 767px) {
+  .med-layout.admin-page {
+    grid-template-columns: 1fr;
+  }
+
+  .gridTable,
+  .adminGridTable {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+    gap: 12px;
+  }
+
+  .gridTableHeader,
+  .adminGridHeader {
+    display: none;
+  }
+
+  .adminRow {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "primary"
+      "actions";
+    align-items: start;
+  }
+
+  .adminRowCellLabel {
+    display: block;
+  }
+
+  .adminGridRow--medications {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name name"
+      "code stock"
+      "actions actions";
+    gap: 10px 12px;
+    align-items: start;
+  }
+
+  .adminGridRow--medications .adminRowCell--name {
+    grid-area: name;
+  }
+
+  .adminGridRow--medications .adminRowCell--code {
+    grid-area: code;
+  }
+
+  .adminGridRow--medications .adminRowCell--stock {
+    grid-area: stock;
+    text-align: right;
+  }
+
+  .adminGridRow--medications .adminRowActions {
+    grid-area: actions;
+  }
+
+  .adminGridRow--users {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 140px;
+    grid-template-areas:
+      "email email"
+      "role status"
+      "actions actions";
+    gap: 10px 12px;
+    align-items: start;
+  }
+
+  .adminGridRow--users .adminRowCell--email {
+    grid-area: email;
+  }
+
+  .adminGridRow--users .adminRowCell--role {
+    grid-area: role;
+  }
+
+  .adminGridRow--users .adminRowCell--status {
+    grid-area: status;
+  }
+
+  .adminGridRow--users .adminRowActions {
+    grid-area: actions;
+  }
+
+  .adminGridRow--suppliers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 140px;
+    grid-template-areas:
+      "name name"
+      "contact status"
+      "actions actions";
+    gap: 10px 12px;
+    align-items: start;
+  }
+
+  .adminGridRow--suppliers .adminRowCell--name {
+    grid-area: name;
+  }
+
+  .adminGridRow--suppliers .adminRowCell--contact {
+    grid-area: contact;
+  }
+
+  .adminGridRow--suppliers .adminRowCell--status {
+    grid-area: status;
+  }
+
+  .adminGridRow--suppliers .adminRowActions {
+    grid-area: actions;
+  }
+
+  .adminGridRow--purchaseOrders {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 140px;
+    grid-template-areas:
+      "name name"
+      "created status"
+      "items items"
+      "actions actions";
+    gap: 10px 12px;
+    align-items: start;
+  }
+
+  .adminGridRow--purchaseOrders .adminRowCell--name {
+    grid-area: name;
+  }
+
+  .adminGridRow--purchaseOrders .adminRowCell--created {
+    grid-area: created;
+  }
+
+  .adminGridRow--purchaseOrders .adminRowCell--status {
+    grid-area: status;
+  }
+
+  .adminGridRow--purchaseOrders .adminRowCell--items {
+    grid-area: items;
+  }
+
+  .adminGridRow--purchaseOrders .adminRowActions {
+    grid-area: actions;
+  }
+
+  .adminGridRow--movements {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+
+  .adminStockHistory .adminRowCellLabel {
+    display: block;
+  }
+
+  .adminGridTable .adminRowActions {
+    justify-content: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .adminGridTable .adminRowActions > button {
+    min-width: 120px;
+    flex: 1 1 120px;
+  }
+
+  .adminRowPrimary {
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .adminRowSubtle {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .adminRowMetaValue {
+    white-space: normal;
+    word-break: normal;
+  }
+}
+
+.adminStockHistory {
+  display: grid;
+  gap: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 84%, var(--color-bg));
+  overflow: hidden;
+}
+
+.adminStockHistoryRow {
+  padding: 10px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+}
+
+.adminStockHistoryRow:first-of-type {
+  border-top: 0;
+}
+
+.adminStockHistoryCell {
+  min-width: 0;
+}
+
+.adminStockHistoryQty {
+  font-weight: 700;
+}
+
+.adminStockHistoryQty.is-positive {
+  color: #22c55e;
+}
+
+.adminStockHistoryQty.is-negative {
+  color: #ef4444;
+}
+
+.adminStockHistoryQty.is-neutral {
+  color: var(--color-text-primary);
+}
+
+.adminInlineField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.adminInlineField > * {
+  min-width: 0;
+}

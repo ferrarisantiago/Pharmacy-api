@@ -25,6 +25,11 @@ public class AuthController(
             return UnauthorizedProblem("Invalid email or password.");
         }
 
+        if (!user.IsActive)
+        {
+            return ForbiddenProblem("User is deactivated.");
+        }
+
         var passwordResult = await signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: false);
         if (!passwordResult.Succeeded)
         {
@@ -57,5 +62,17 @@ public class AuthController(
         };
 
         return new ObjectResult(problem) { StatusCode = StatusCodes.Status401Unauthorized };
+    }
+
+    private ActionResult ForbiddenProblem(string detail)
+    {
+        var problem = new ProblemDetails
+        {
+            Status = StatusCodes.Status403Forbidden,
+            Title = "Access denied",
+            Detail = detail
+        };
+
+        return new ObjectResult(problem) { StatusCode = StatusCodes.Status403Forbidden };
     }
 }

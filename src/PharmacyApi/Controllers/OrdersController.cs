@@ -44,7 +44,7 @@ public class OrdersController(PharmacyDbContext dbContext) : ControllerBase
 
         var medicationIds = normalizedItems.Select(i => i.MedicationId).Distinct().ToList();
         var medications = await dbContext.Medications
-            .Where(m => medicationIds.Contains(m.Id))
+            .Where(m => !m.IsDeleted && medicationIds.Contains(m.Id))
             .ToDictionaryAsync(m => m.Id);
 
         foreach (var item in normalizedItems)

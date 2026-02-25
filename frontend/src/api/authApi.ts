@@ -1,6 +1,6 @@
 import { apiFetch } from './http'
 
-export type AuthRole = 'Pharmacist' | 'Storage'
+export type AuthRole = 'Pharmacist' | 'Storage' | 'Supervisor'
 
 export interface LoginRequest {
   email: string

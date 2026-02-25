@@ -21,7 +21,9 @@ public class MedicationsController(PharmacyDbContext dbContext) : ControllerBase
         page = page < 1 ? 1 : page;
         pageSize = pageSize < 1 ? 10 : Math.Min(pageSize, 100);
 
-        var medicationsQuery = dbContext.Medications.AsNoTracking();
+        var medicationsQuery = dbContext.Medications
+            .AsNoTracking()
+            .Where(m => !m.IsDeleted);
 
         if (!string.IsNullOrWhiteSpace(query))
         {
@@ -53,6 +55,7 @@ public class MedicationsController(PharmacyDbContext dbContext) : ControllerBase
     {
         var medication = await dbContext.Medications
             .AsNoTracking()
+            .Where(m => !m.IsDeleted)
             .Where(m => m.Id == id)
             .Select(m => new MedicationDetailDto(
                 m.Id,

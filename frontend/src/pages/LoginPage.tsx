@@ -13,7 +13,7 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
 
   if (isAuthenticated && role) {
-    return <Navigate to={role === 'Storage' ? '/storage' : '/search'} replace />
+    return <Navigate to={role === 'Storage' ? '/storage' : role === 'Supervisor' ? '/admin/medications' : '/search'} replace />
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -30,8 +30,7 @@ export function LoginPage() {
       if (requestedPath) {
         navigate(requestedPath, { replace: true })
       } else {
-        // Role-based default destination handled after auth state update.
-        navigate('/search', { replace: true })
+        navigate('/', { replace: true })
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.')
@@ -79,6 +78,7 @@ export function LoginPage() {
         <div className="auth-hint">
           <div>Pharmacist: pharmacist@local / Password123!</div>
           <div>Storage: storage@local / Password123!</div>
+          <div>Supervisor: supervisor@local / Password123!</div>
         </div>
       </section>
     </main>

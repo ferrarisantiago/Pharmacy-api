@@ -8,7 +8,7 @@ namespace PharmacyApi.Controllers;
 
 [ApiController]
 [Route("api/storage/reports")]
-[Authorize(Roles = IdentitySeedService.StorageRole)]
+[Authorize(Roles = IdentitySeedService.StorageRole + "," + IdentitySeedService.SupervisorRole)]
 public class StorageReportsController(StorageReportsService reportsService) : ControllerBase
 {
     [HttpGet("today")]

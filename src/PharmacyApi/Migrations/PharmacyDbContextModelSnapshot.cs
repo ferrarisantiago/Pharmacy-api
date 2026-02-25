@@ -164,6 +164,11 @@ namespace PharmacyApi.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("INTEGER");
 
@@ -234,6 +239,11 @@ namespace PharmacyApi.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
                     b.Property<int>("MinimumStockLevel")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
@@ -247,10 +257,15 @@ namespace PharmacyApi.Migrations
                     b.Property<int>("StockQuantity")
                         .HasColumnType("INTEGER");
 
+                    b.Property<Guid?>("SupplierId")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("SupplierId");
 
                     b.ToTable("Medications");
 
@@ -261,6 +276,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-001",
                             Description = "Antibiotic capsule used for bacterial infections.",
                             Indications = "Respiratory tract infections, ear infections, skin infections.",
+                            IsDeleted = false,
                             MinimumStockLevel = 10,
                             Name = "Amoxicillin 500mg",
                             StockQuantity = 120
@@ -271,6 +287,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-002",
                             Description = "Nonsteroidal anti-inflammatory tablet for pain and fever relief.",
                             Indications = "Headache, muscle pain, fever, mild arthritis pain.",
+                            IsDeleted = false,
                             MinimumStockLevel = 15,
                             Name = "Ibuprofen 200mg",
                             StockQuantity = 300
@@ -281,6 +298,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-003",
                             Description = "Analgesic and antipyretic tablet.",
                             Indications = "Fever, headache, minor aches and pains.",
+                            IsDeleted = false,
                             MinimumStockLevel = 20,
                             Name = "Paracetamol 500mg",
                             StockQuantity = 450
@@ -292,6 +310,7 @@ namespace PharmacyApi.Migrations
                             Description = "Oral antidiabetic medication.",
                             ImageUrl = "https://example.com/images/metformin-500.jpg",
                             Indications = "Type 2 diabetes mellitus blood sugar control.",
+                            IsDeleted = false,
                             MinimumStockLevel = 10,
                             Name = "Metformin 500mg",
                             StockQuantity = 180
@@ -303,6 +322,7 @@ namespace PharmacyApi.Migrations
                             Description = "Lipid-lowering statin tablet.",
                             ImageUrl = "https://example.com/images/atorvastatin-20.jpg",
                             Indications = "High cholesterol, cardiovascular risk reduction.",
+                            IsDeleted = false,
                             MinimumStockLevel = 10,
                             Name = "Atorvastatin 20mg",
                             StockQuantity = 140
@@ -313,6 +333,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-006",
                             Description = "ACE inhibitor tablet.",
                             Indications = "Hypertension, heart failure, post-myocardial infarction care.",
+                            IsDeleted = false,
                             MinimumStockLevel = 10,
                             Name = "Lisinopril 10mg",
                             StockQuantity = 210
@@ -324,6 +345,7 @@ namespace PharmacyApi.Migrations
                             Description = "Proton pump inhibitor capsule.",
                             ImageUrl = "https://example.com/images/omeprazole-20.jpg",
                             Indications = "GERD, gastric ulcer, acid reflux symptoms.",
+                            IsDeleted = false,
                             MinimumStockLevel = 10,
                             Name = "Omeprazole 20mg",
                             StockQuantity = 260
@@ -334,6 +356,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-008",
                             Description = "Antihistamine tablet for allergy relief.",
                             Indications = "Allergic rhinitis, urticaria, sneezing and itchy eyes.",
+                            IsDeleted = false,
                             MinimumStockLevel = 10,
                             Name = "Cetirizine 10mg",
                             StockQuantity = 330
@@ -345,6 +368,7 @@ namespace PharmacyApi.Migrations
                             Description = "Short-acting bronchodilator inhaler.",
                             ImageUrl = "https://example.com/images/salbutamol-100.jpg",
                             Indications = "Asthma symptom relief and bronchospasm treatment.",
+                            IsDeleted = false,
                             MinimumStockLevel = 100,
                             Name = "Salbutamol Inhaler 100mcg",
                             StockQuantity = 95
@@ -355,6 +379,7 @@ namespace PharmacyApi.Migrations
                             Code = "MED-010",
                             Description = "Macrolide antibiotic tablet.",
                             Indications = "Respiratory infections, skin infections, sinusitis.",
+                            IsDeleted = false,
                             MinimumStockLevel = 10,
                             Name = "Azithromycin 250mg",
                             StockQuantity = 110
@@ -430,6 +455,142 @@ namespace PharmacyApi.Migrations
                     b.ToTable("OrderItems");
                 });
 
+            modelBuilder.Entity("PharmacyApi.Entities.PurchaseOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("SupplierId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("PurchaseOrders");
+                });
+
+            modelBuilder.Entity("PharmacyApi.Entities.PurchaseOrderItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MedicationId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("PurchaseOrderId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicationId");
+
+                    b.HasIndex("PurchaseOrderId", "MedicationId")
+                        .IsUnique();
+
+                    b.ToTable("PurchaseOrderItems");
+                });
+
+            modelBuilder.Entity("PharmacyApi.Entities.StockMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MedicationId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("ReferenceId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("MedicationId", "CreatedAt");
+
+                    b.ToTable("StockMovements");
+                });
+
+            modelBuilder.Entity("PharmacyApi.Entities.Supplier", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContactPerson")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name");
+
+                    b.ToTable("Suppliers");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -481,6 +642,16 @@ namespace PharmacyApi.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PharmacyApi.Entities.Medication", b =>
+                {
+                    b.HasOne("PharmacyApi.Entities.Supplier", "Supplier")
+                        .WithMany("Medications")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Supplier");
+                });
+
             modelBuilder.Entity("PharmacyApi.Entities.OrderItem", b =>
                 {
                     b.HasOne("PharmacyApi.Entities.Medication", "Medication")
@@ -500,14 +671,85 @@ namespace PharmacyApi.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("PharmacyApi.Entities.PurchaseOrder", b =>
+                {
+                    b.HasOne("PharmacyApi.Entities.ApplicationUser", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PharmacyApi.Entities.Supplier", "Supplier")
+                        .WithMany("PurchaseOrders")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("PharmacyApi.Entities.PurchaseOrderItem", b =>
+                {
+                    b.HasOne("PharmacyApi.Entities.Medication", "Medication")
+                        .WithMany()
+                        .HasForeignKey("MedicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PharmacyApi.Entities.PurchaseOrder", "PurchaseOrder")
+                        .WithMany("Items")
+                        .HasForeignKey("PurchaseOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Medication");
+
+                    b.Navigation("PurchaseOrder");
+                });
+
+            modelBuilder.Entity("PharmacyApi.Entities.StockMovement", b =>
+                {
+                    b.HasOne("PharmacyApi.Entities.ApplicationUser", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PharmacyApi.Entities.Medication", "Medication")
+                        .WithMany("StockMovements")
+                        .HasForeignKey("MedicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Medication");
+                });
+
             modelBuilder.Entity("PharmacyApi.Entities.Medication", b =>
                 {
                     b.Navigation("OrderItems");
+
+                    b.Navigation("StockMovements");
                 });
 
             modelBuilder.Entity("PharmacyApi.Entities.Order", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("PharmacyApi.Entities.PurchaseOrder", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("PharmacyApi.Entities.Supplier", b =>
+                {
+                    b.Navigation("Medications");
+
+                    b.Navigation("PurchaseOrders");
                 });
 #pragma warning restore 612, 618
         }

@@ -3,7 +3,9 @@ import { ApiError } from '../api/http'
 import {
   cancelStorageOrder,
   deliverStorageOrder,
+  fetchStorageOrderDetails,
   fetchPendingStorageOrders,
+  type OrderDetails,
   type OrderSummary,
 } from '../api/ordersApi'
 
@@ -13,6 +15,9 @@ export function StoragePage() {
   const [listError, setListError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null)
+  const [selectedOrderDetails, setSelectedOrderDetails] = useState<OrderDetails | null>(null)
+  const [detailsLoading, setDetailsLoading] = useState(false)
+  const [detailsError, setDetailsError] = useState<string | null>(null)
   const [deliveringOrderId, setDeliveringOrderId] = useState<number | null>(null)
   const [cancellingOrderId, setCancellingOrderId] = useState<number | null>(null)
 
@@ -37,6 +42,44 @@ export function StoragePage() {
   useEffect(() => {
     void loadPendingOrders()
   }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadOrderDetails() {
+      if (selectedOrderId == null) {
+        setSelectedOrderDetails(null)
+        setDetailsError(null)
+        setDetailsLoading(false)
+        return
+      }
+
+      setDetailsLoading(true)
+      setDetailsError(null)
+
+      try {
+        const data = await fetchStorageOrderDetails(selectedOrderId)
+        if (!cancelled) {
+          setSelectedOrderDetails(data)
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setSelectedOrderDetails(null)
+          setDetailsError(err instanceof Error ? err.message : 'Failed to load order items.')
+        }
+      } finally {
+        if (!cancelled) {
+          setDetailsLoading(false)
+        }
+      }
+    }
+
+    void loadOrderDetails()
+
+    return () => {
+      cancelled = true
+    }
+  }, [selectedOrderId])
 
   async function handleDeliver(orderId: number) {
     setDeliveringOrderId(orderId)
@@ -107,37 +150,42 @@ export function StoragePage() {
                   key={order.id}
                   className={`storage-row ${selectedOrderId === order.id ? 'is-selected' : ''}`}
                 >
-                  <button
-                    type="button"
-                    className="med-list__rowButton"
-                    onClick={() => setSelectedOrderId(order.id)}
-                  >
-                    <div className="order-summary-row">
-                      <div>
+                  <div className="orderItem">
+                    <button
+                      type="button"
+                      className="med-list__rowButton orderItem__selectButton"
+                      onClick={() => setSelectedOrderId(order.id)}
+                    >
+                      <div className="orderItemHeader">
                         <div className="med-list__name">Order #{order.id}</div>
-                        <div className="med-list__meta">
-                          <span>{order.customerName}</span>
-                          <span>Qty: {order.totalQuantity}</span>
+                        <span className="status-badge status-badge--pending">Pending</span>
+                      </div>
+                      <div className="orderItemBody">
+                        <div className="orderItemBody__line">{order.customerName}</div>
+                        <div className="orderItemBody__line orderItemBody__line--muted">
+                          Qty: {order.totalQuantity}
                         </div>
                       </div>
-                      <span className="status-badge status-badge--pending">Pending</span>
+                    </button>
+
+                    <div className="orderItemActions">
+                      <button
+                        type="button"
+                        onClick={() => handleDeliver(order.id)}
+                        disabled={deliveringOrderId === order.id || cancellingOrderId === order.id}
+                      >
+                        {deliveringOrderId === order.id ? 'Delivering...' : 'Deliver'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-danger"
+                        onClick={() => handleCancel(order.id)}
+                        disabled={deliveringOrderId === order.id || cancellingOrderId === order.id}
+                      >
+                        {cancellingOrderId === order.id ? 'Cancelling...' : 'Cancel'}
+                      </button>
                     </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeliver(order.id)}
-                    disabled={deliveringOrderId === order.id || cancellingOrderId === order.id}
-                  >
-                    {deliveringOrderId === order.id ? 'Delivering...' : 'Deliver'}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-danger"
-                    onClick={() => handleCancel(order.id)}
-                    disabled={deliveringOrderId === order.id || cancellingOrderId === order.id}
-                  >
-                    {cancellingOrderId === order.id ? 'Cancelling...' : 'Cancel'}
-                  </button>
+                  </div>
                 </div>
               ))
             )}
@@ -152,39 +200,75 @@ export function StoragePage() {
           </div>
           {selectedOrderId == null ? (
             <div className="state-box">Select a pending order to review before delivery.</div>
+          ) : detailsLoading ? (
+            <div className="state-box">Loading order items...</div>
+          ) : detailsError ? (
+            <div className="state-box state-box--error">{detailsError}</div>
+          ) : selectedOrderDetails == null ? (
+            <div className="state-box">Unable to load the selected pending order.</div>
           ) : (
             (() => {
-              const order = orders.find((o) => o.id === selectedOrderId) ?? null
-              if (!order) {
-                return <div className="state-box">Selected order is no longer pending.</div>
-              }
+              const order = selectedOrderDetails
+              const sortedItems = [...order.items].sort((a, b) => a.name.localeCompare(b.name))
+              const totalItems = sortedItems.length
+              const totalQuantity = sortedItems.reduce((sum, item) => sum + item.quantity, 0)
+
               return (
-                <div className="details-grid">
-                  <div>
-                    <div className="details-label">Order Id</div>
-                    <div className="details-value">#{order.id}</div>
-                  </div>
-                  <div>
-                    <div className="details-label">Status</div>
-                    <div className="details-value">
-                      <span className="status-badge status-badge--pending">Pending</span>
+                <div className="details-panel">
+                  <div className="details-grid">
+                    <div>
+                      <div className="details-label">Order Id</div>
+                      <div className="details-value">#{order.id}</div>
+                    </div>
+                    <div>
+                      <div className="details-label">Status</div>
+                      <div className="details-value">
+                        <span className="status-badge status-badge--pending">Pending</span>
+                      </div>
+                    </div>
+                    <div>
+                      <div className="details-label">Customer</div>
+                      <div className="details-value">{order.customerName}</div>
+                    </div>
+                    <div>
+                      <div className="details-label">Created</div>
+                      <div className="details-value">{new Date(order.createdAt).toLocaleString()}</div>
+                    </div>
+                    <div>
+                      <div className="details-label">Total Items</div>
+                      <div className="details-value">{totalItems}</div>
+                    </div>
+                    <div>
+                      <div className="details-label">Total Quantity</div>
+                      <div className="details-value">{totalQuantity}</div>
                     </div>
                   </div>
-                  <div>
-                    <div className="details-label">Customer</div>
-                    <div className="details-value">{order.customerName}</div>
-                  </div>
-                  <div>
-                    <div className="details-label">Created</div>
-                    <div className="details-value">{new Date(order.createdAt).toLocaleString()}</div>
-                  </div>
-                  <div>
-                    <div className="details-label">Total Items</div>
-                    <div className="details-value">{order.totalItems}</div>
-                  </div>
-                  <div>
-                    <div className="details-label">Total Quantity</div>
-                    <div className="details-value">{order.totalQuantity}</div>
+
+                  <div className="details-items">
+                    <div className="med-card__header details-items__header">
+                      <h3>Items</h3>
+                      <span className="med-card__badge">{totalQuantity} qty</span>
+                    </div>
+                    <div className="report-table-wrap">
+                      <table className="report-table details-items-table">
+                        <thead>
+                          <tr>
+                            <th>Medication</th>
+                            <th>Code</th>
+                            <th className="report-table__num">Qty</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sortedItems.map((item) => (
+                            <tr key={`${order.id}-${item.medicationId}`}>
+                              <td>{item.name}</td>
+                              <td>{item.code}</td>
+                              <td className="report-table__num">{item.quantity}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 </div>
               )

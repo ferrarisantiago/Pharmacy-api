@@ -66,6 +66,9 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<StorageReportsService>();
+builder.Services.AddScoped<MedicationService>();
+builder.Services.AddScoped<SupplierService>();
+builder.Services.AddScoped<PurchaseOrderService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
